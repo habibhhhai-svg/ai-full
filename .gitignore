@@ -1,0 +1,124 @@
+# ============================================================
+# AI Video System - .gitignore
+# ============================================================
+
+# ---------------------------
+# Environment Variables (SECRETS - NEVER COMMIT)
+# ---------------------------
+.env
+.env.local
+.env.*.local
+.env.production
+.env.development
+
+# ---------------------------
+# Firebase Admin SDK (SECRETS - NEVER COMMIT)
+# ---------------------------
+firebase-adminsdk.json
+*.key.json
+*-key.json
+*.pem
+
+# ---------------------------
+# Python
+# ---------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+*.whl
+pip-log.txt
+pip-delete-this-directory.txt
+.venv/
+venv/
+ENV/
+env/
+
+# ---------------------------
+# Temporary Video Files
+# ---------------------------
+backend/uploads/
+backend/outputs/
+backend/video_library/
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.webp
+
+# ---------------------------
+# Logs
+# ---------------------------
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+firebase-debug.log*
+firebase-debug.*.log*
+
+# ---------------------------
+# Firebase Cache & Config
+# ---------------------------
+.firebase/
+.firebaserc
+*.firebaserc
+
+# ---------------------------
+# IDE & Editor
+# ---------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------------------------
+# Node.js (if any)
+# ---------------------------
+node_modules/
+package-lock.json
+yarn.lock
+
+# ---------------------------
+# Testing & Coverage
+# ---------------------------
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# ---------------------------
+# Docker
+# ---------------------------
+*.dockerignore
+docker-compose.override.yml
+
+# ---------------------------
+# Cloudflare
+# ---------------------------
+cloudflared/
+*.trycloudflare.com
+config.yml
+config.yaml
+
+# ---------------------------
+# System Files
+# ---------------------------
+*.bak
+*.tmp
+*.temp
+*.cache

@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Video System - Professional AI Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: white;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .logo span {
+            color: #764ba2;
+        }
+        .nav-links {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 25px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .nav-links a:hover, .nav-links a.active {
+            background: #667eea;
+            color: white;
+        }
+        .btn-login {
+            background: #28a745;
+            color: white !important;
+        }
+        .btn-sign {
+            background: #667eea;
+            color: white !important;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 60px 20px;
+            color: white;
+        }
+        .hero h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+        .hero p {
+            font-size: 20px;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+        .btn-hero {
+            background: white;
+            color: #667eea;
+            padding: 15px 40px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 18px;
+            display: inline-block;
+            transition: transform 0.3s;
+        }
+        .btn-hero:hover {
+            transform: translateY(-3px);
+        }
+
+        .feature-page {
+            display: none;
+            padding: 40px;
+            background: #f8f9fa;
+            min-height: 60vh;
+        }
+        .feature-page.active {
+            display: block;
+        }
+        .feature-title {
+            text-align: center;
+            font-size: 36px;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        .feature-subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 18px;
+        }
+        .feature-demo {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .feature-demo h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+        .input-group input, 
+        .input-group textarea,
+        .input-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 16px;
+        }
+        .btn-generate {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            transition: transform 0.2s;
+        }
+        .btn-generate:hover {
+            transform: translateY(-2px);
+        }
+        .result-area {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+        }
+        .result-success { background: #d4edda; color: #155724; }
+        .result-error { background: #f8d7da; color: #721c24; }
+        .result-loading { background: #d1ecf1; color: #0c5460; }
+
+        .videos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .video-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .video-card:hover {
+            transform: translateY(-5px);
+        }
+        .video-card video, .video-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+        .video-info {
+            padding: 12px;
+        }
+        .video-title {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        .video-desc {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .cities-banner {
+            text-align: center;
+            padding: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            background: rgba(0,0,0,0.3);
+        }
+        .city-badge {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 14px;
+        }
+
+        .footer {
+            background: #1a1a2e;
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        .footer a {
+            color: #aaa;
+            text-decoration: none;
+            margin: 0 10px;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                text-align: center;
+            }
+            .hero h1 {
+                font-size: 32px;
+            }
+            .videos-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">AI <span>Video System</span></div>
+        <div class="nav-links">
+            <a onclick="showFeature('home')">Home</a>
+            <a onclick="showFeature('ttv')">Text-to-Video</a>
+            <a onclick="showFeature('tti')">Text-to-Image</a>
+            <a onclick="showFeature('ita')">Image-to-Anime</a>
+            <a onclick="showFeature('merge')">Image Merger</a>
+            <a onclick="showFeature('ad')">Image-to-Ad</a>
+            <a href="/login.html" class="btn-login">Login</a>
+            <a href="/sign-in.html" class="btn-sign">Sign Up</a>
+        </div>
+    </nav>
+
+    <!-- Home Page -->
+    <div id="homePage" class="feature-page active">
+        <div class="hero">
+            <h1>AI Video & Image System</h1>
+            <p>Transform your ideas into stunning videos and images using artificial intelligence</p>
+            <a onclick="showFeature('ttv')" class="btn-hero">Get Started →</a>
+        </div>
+        <div class="cities-banner">
+            <span class="city-badge">🇸🇦 Riyadh</span>
+            <span class="city-badge">🇦🇪 Dubai</span>
+            <span class="city-badge">🇬🇧 London</span>
+            <span class="city-badge">🇫🇷 Paris</span>
+            <span class="city-badge">🇺🇸 Los Angeles</span>
+            <span class="city-badge">🇺🇸 New York</span>
+            <span class="city-badge">🇯🇵 Tokyo</span>
+            <span class="city-badge">🇹🇭 Bangkok</span>
+            <span class="city-badge">🇭🇰 Hong Kong</span>
+            <span class="city-badge">🇨🇳 Shanghai</span>
+            <span class="city-badge">🇸🇬 Singapore</span>
+            <span class="city-badge">🇰🇷 Seoul</span>
+        </div>
+    </div>
+
+    <!-- Feature 1: Text-to-Video -->
+    <div id="ttvPage" class="feature-page">
+        <h2 class="feature-title">🎬 Text-to-Video</h2>
+        <p class="feature-subtitle">Generate professional videos from text descriptions</p>
+        <div class="feature-demo">
+            <h3>✨ Create Your Video</h3>
+            <div class="input-group">
+                <label>Describe your video:</label>
+                <textarea id="ttvPrompt" rows="3" placeholder="Example: A beautiful sunset over the ocean with palm trees"></textarea>
+            </div>
+            <button class="btn-generate" onclick="generateTextToVideo()">🎬 Generate Video</button>
+            <div id="ttvResult" class="result-area"></div>
+        </div>
+        <h3 style="margin: 20px 0 15px 0;">📹 Example Videos (9)</h3>
+        <div class="videos-grid" id="ttvVideos"></div>
+    </div>
+
+    <!-- Feature 2: Text-to-Image -->
+    <div id="ttiPage" class="feature-page">
+        <h2 class="feature-title">🖼️ Text-to-Image</h2>
+        <p class="feature-subtitle">Generate stunning images from text descriptions</p>
+        <div class="feature-demo">
+            <h3>✨ Create Your Image</h3>
+            <div class="input-group">
+                <label>Describe your image:</label>
+                <textarea id="ttiPrompt" rows="3" placeholder="Example: A futuristic city with flying cars"></textarea>
+            </div>
+            <button class="btn-generate" onclick="generateTextToImage()">🖼️ Generate Image</button>
+            <div id="ttiResult" class="result-area"></div>
+        </div>
+        <h3 style="margin: 20px 0 15px 0;">🖼️ Example Images (9)</h3>
+        <div class="videos-grid" id="ttiImages"></div>
+    </div>
+
+    <!-- Feature 3: Image-to-Anime -->
+    <div id="itaPage" class="feature-page">
+        <h2 class="feature-title">🎌 Image-to-Anime</h2>
+        <p class="feature-subtitle">Transform your photos into anime style</p>
+        <div class="feature-demo">
+            <h3>✨ Convert to Anime</h3>
+            <div class="input-group">
+                <label>Upload image:</label>
+                <input type="file" id="itaImage" accept="image/*">
+            </div>
+            <div class="input-group">
+                <label>Anime style (9 options):</label>
+                <select id="itaStyle">
+                    <option value="normal">Normal Anime</option>
+                    <option value="one_piece">One Piece Style</option>
+                    <option value="naruto">Naruto Style</option>
+                    <option value="demon_slayer">Demon Slayer Style</option>
+                    <option value="ghibli">Studio Ghibli</option>
+                    <option value="aot">Attack on Titan</option>
+                    <option value="jujutsu">Jujutsu Kaisen</option>
+                    <option value="cyberpunk">Cyberpunk Anime</option>
+                    <option value="watercolor">Watercolor Anime</option>
+                </select>
+            </div>
+            <button class="btn-generate" onclick="generateImageToAnime()">🎌 Convert</button>
+            <div id="itaResult" class="result-area"></div>
+        </div>
+        <h3 style="margin: 20px 0 15px 0;">🎨 Anime Examples (9)</h3>
+        <div class="videos-grid" id="animeExamples"></div>
+    </div>
+
+    <!-- Feature 4: Image Merger -->
+    <div id="mergePage" class="feature-page">
+        <h2 class="feature-title">🔗 Image Merger</h2>
+        <p class="feature-subtitle">Merge 2-3 product images with optional logo</p>
+        <div class="feature-demo">
+            <h3>✨ Merge Images</h3>
+            <div class="input-group">
+                <label>Image 1:</label>
+                <input type="file" id="mergeImg1" accept="image/*">
+            </div>
+            <div class="input-group">
+                <label>Image 2:</label>
+                <input type="file" id="mergeImg2" accept="image/*">
+            </div>
+            <div class="input-group">
+                <label>Image 3 (Optional):</label>
+                <input type="file" id="mergeImg3" accept="image/*">
+            </div>
+            <div class="input-group">
+                <label>Logo (Optional):</label>
+                <input type="file" id="mergeLogo" accept="image/*">
+            </div>
+            <button class="btn-generate" onclick="mergeImages()">🔗 Merge</button>
+            <div id="mergeResult" class="result-area"></div>
+        </div>
+        <h3 style="margin: 20px 0 15px 0;">🖼️ Merged Examples (9)</h3>
+        <div class="videos-grid" id="mergeExamples"></div>
+    </div>
+
+    <!-- Feature 5: Image-to-Ad -->
+    <div id="adPage" class="feature-page">
+        <h2 class="feature-title">📢 Image-to-Ad</h2>
+        <p class="feature-subtitle">Create video ads from product images</p>
+        <div class="feature-demo">
+            <h3>✨ Create Ad</h3>
+            <div class="input-group">
+                <label>Product image:</label>
+                <input type="file" id="adImage" accept="image/*">
+            </div>
+            <div class="input-group">
+                <label>Ad description (city, text, position):</label>
+                <textarea id="adPrompt" rows="3" placeholder="Example: Create ad in New York, write 'Limited Offer' at bottom"></textarea>
+            </div>
+            <button class="btn-generate" onclick="generateImageToAd()">📢 Create Ad</button>
+            <div id="adResult" class="result-area"></div>
+        </div>
+        <h3 style="margin: 20px 0 15px 0;">📺 Ad Examples (9)</h3>
+        <div class="videos-grid" id="adExamples"></div>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2024 AI Video System. All rights reserved.</p>
+        <div><a href="#">Privacy</a> | <a href="#">Terms</a> | <a href="#">Contact</a></div>
+    </footer>
+
+    <script>
+        const API_URL = window.location.hostname === 'localhost' 
+            ? 'http://localhost:8000' 
+            : 'https://sponsored-holland-alice-builds.trycloudflare.com';
+
+        function showFeature(feature) {
+            document.querySelectorAll('.feature-page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(`${feature}Page`).classList.add('active');
+            
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.classList.remove('active');
+            });
+            if (event && event.target) {
+                event.target.classList.add('active');
+            }
+        }
+
+        function showResult(elementId, message, type) {
+            const div = document.getElementById(elementId);
+            div.innerHTML = message;
+            div.className = `result-area result-${type}`;
+            div.style.display = 'block';
+            setTimeout(() => div.style.display = 'none', 8000);
+        }
+
+        // 9 Example Videos for Text-to-Video
+        const exampleVideos = [
+            { title: "Sunset Beach", url: "https://assets.mixkit.co/videos/preview/mixkit-waves-crashing-on-the-sunlit-beach-1108-large.mp4", desc: "Peaceful ocean sunset" },
+            { title: "Mountain View", url: "https://assets.mixkit.co/videos/preview/mixkit-snowy-mountain-peak-1225-large.mp4", desc: "Snowy mountain landscape" },
+            { title: "City Traffic", url: "https://assets.mixkit.co/videos/preview/mixkit-city-traffic-at-night-1671-large.mp4", desc: "Busy city night" },
+            { title: "Forest Waterfall", url: "https://assets.mixkit.co/videos/preview/mixkit-waterfall-in-the-forest-1198-large.mp4", desc: "Nature waterfall" },
+            { title: "Aerial Drone", url: "https://assets.mixkit.co/videos/preview/mixkit-aerial-shot-of-a-beach-2095-large.mp4", desc: "Drone beach view" },
+            { title: "Time Lapse", url: "https://assets.mixkit.co/videos/preview/mixkit-clouds-moving-over-a-mountain-1327-large.mp4", desc: "Clouds time lapse" },
+            { title: "Night Sky", url: "https://assets.mixkit.co/videos/preview/mixkit-stars-in-the-night-sky-1252-large.mp4", desc: "Stars and night" },
+            { title: "Road Trip", url: "https://assets.mixkit.co/videos/preview/mixkit-driving-through-the-forest-1342-large.mp4", desc: "Forest road drive" },
+            { title: "Ocean Waves", url: "https://assets.mixkit.co/videos/preview/mixkit-ocean-waves-1165-large.mp4", desc: "Powerful ocean waves" }
+        ];
+
+        // 9 Example Images for Text-to-Image
+        const exampleImages = [
+            { title: "AI Landscape", img: "https://placehold.co/600x400/667eea/white?text=AI+Landscape" },
+            { title: "AI Portrait", img: "https://placehold.co/600x400/764ba2/white?text=AI+Portrait" },
+            { title: "AI Cyberpunk", img: "https://placehold.co/600x400/28a745/white?text=Cyberpunk+City" },
+            { title: "AI Fantasy", img: "https://placehold.co/600x400/e74c3c/white?text=Fantasy+World" },
+            { title: "AI Space", img: "https://placehold.co/600x400/f39c12/white?text=Space+Scene" },
+            { title: "AI Animal", img: "https://placehold.co/600x400/3498db/white?text=Cute+Animal" },
+            { title: "AI Abstract", img: "https://placehold.co/600x400/9b59b6/white?text=Abstract+Art" },
+            { title: "AI Nature", img: "https://placehold.co/600x400/1abc9c/white?text=Nature+Scene" },
+            { title: "AI Architecture", img: "https://placehold.co/600x400/e84393/white?text=Modern+Building" }
+        ];
+
+        // 9 Anime Examples
+        const animeExamples = [
+            { title: "Normal Anime", img: "https://placehold.co/600x400/667eea/white?text=Normal+Anime" },
+            { title: "One Piece Style", img: "https://placehold.co/600x400/e74c3c/white?text=One+Piece" },
+            { title: "Naruto Style", img: "https://placehold.co/600x400/f39c12/white?text=Naruto" },
+            { title: "Demon Slayer", img: "https://placehold.co/600x400/2ecc71/white?text=Demon+Slayer" },
+            { title: "Studio Ghibli", img: "https://placehold.co/600x400/9b59b6/white?text=Ghibli" },
+            { title: "Attack on Titan", img: "https://placehold.co/600x400/3498db/white?text=AOT" },
+            { title: "Jujutsu Kaisen", img: "https://placehold.co/600x400/e67e22/white?text=Jujutsu" },
+            { title: "Cyberpunk Anime", img: "https://placehold.co/600x400/1abc9c/white?text=Cyberpunk" },
+            { title: "Watercolor Anime", img: "https://placehold.co/600x400/e84393/white?text=Watercolor" }
+        ];
+
+        // 9 Merger Examples
+        const mergeExamples = [
+            { title: "2 Products", img: "https://placehold.co/600x400/667eea/white?text=2+Products" },
+            { title: "3 Products", img: "https://placehold.co/600x400/764ba2/white?text=3+Products" },
+            { title: "With Logo", img: "https://placehold.co/600x400/28a745/white?text=With+Logo" },
+            { title: "Before/After", img: "https://placehold.co/600x400/e74c3c/white?text=Before+After" },
+            { title: "Product Grid", img: "https://placehold.co/600x400/3498db/white?text=Grid+Layout" },
+            { title: "Circle Frame", img: "https://placehold.co/600x400/f39c12/white?text=Circle+Frame" },
+            { title: "Banner Ad", img: "https://placehold.co/600x400/1abc9c/white?text=Banner+Ad" },
+            { title: "Square Layout", img: "https://placehold.co/600x400/9b59b6/white?text=Square+Layout" },
+            { title: "Hero Image", img: "https://placehold.co/600x400/e84393/white?text=Hero+Image" }
+        ];
+
+        // 9 Ad Examples
+        const adExamples = [
+            { title: "Dubai Luxury Ad", url: "https://assets.mixkit.co/videos/preview/mixkit-dubai-city-skyline-4980-large.mp4" },
+            { title: "New York City Ad", url: "https://assets.mixkit.co/videos/preview/mixkit-new-york-city-skyline-3496-large.mp4" },
+            { title: "London Ad", url: "https://assets.mixkit.co/videos/preview/mixkit-london-eye-at-sunset-47156-large.mp4" },
+            { title: "Paris Ad", url: "https://assets.mixkit.co/videos/preview/mixkit-eiffel-tower-at-sunset-47074-large.mp4" },
+            { title: "Tokyo Ad", url: "https://assets.mixkit.co/videos/preview/mixkit-tokyo-at-night-1665-large.mp4" },
+            { title: "Bangkok Ad", url: "https://assets.mixkit.co/videos/preview/mixkit-bangkok-skyline-4981-large.mp4" },
+            { title: "Hong Kong Ad", url: "https://assets.mixkit.co/videos/preview/mixkit-hong-kong-skyline-4982-large.mp4" },
+            { title: "Shanghai Ad", url: "https://assets.mixkit.co/videos/preview/mixkit-shanghai-skyline-4983-large.mp4" },
+            { title: "Singapore Ad", url: "https://assets.mixkit.co/videos/preview/mixkit-singapore-skyline-4984-large.mp4" }
+        ];
+
+        function loadExamples() {
+            const ttvContainer = document.getElementById('ttvVideos');
+            if(ttvContainer) ttvContainer.innerHTML = exampleVideos.map(v => `<div class="video-card"><video src="${v.url}" controls></video><div class="video-info"><div class="video-title">${v.title}</div><div class="video-desc">${v.desc}</div></div></div>`).join('');
+            
+            const ttiContainer = document.getElementById('ttiImages');
+            if(ttiContainer) ttiContainer.innerHTML = exampleImages.map(img => `<div class="video-card"><img src="${img.img}"><div class="video-info"><div class="video-title">${img.title}</div></div></div>`).join('');
+            
+            const animeContainer = document.getElementById('animeExamples');
+            if(animeContainer) animeContainer.innerHTML = animeExamples.map(anime => `<div class="video-card"><img src="${anime.img}"><div class="video-info"><div class="video-title">${anime.title}</div></div></div>`).join('');
+            
+            const mergeContainer = document.getElementById('mergeExamples');
+            if(mergeContainer) mergeContainer.innerHTML = mergeExamples.map(merge => `<div class="video-card"><img src="${merge.img}"><div class="video-info"><div class="video-title">${merge.title}</div></div></div>`).join('');
+            
+            const adContainer = document.getElementById('adExamples');
+            if(adContainer) adContainer.innerHTML = adExamples.map(ad => `<div class="video-card"><video src="${ad.url}" controls></video><div class="video-info"><div class="video-title">${ad.title}</div></div></div>`).join('');
+        }
+
+        async function generateTextToVideo() {
+            const prompt = document.getElementById('ttvPrompt').value;
+            if (!prompt) { showResult('ttvResult', 'Enter description', 'error'); return; }
+            showResult('ttvResult', 'Processing...', 'loading');
+            try {
+                const res = await fetch(`${API_URL}/api/generate`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ feature: 'video', prompt }) });
+                const data = await res.json();
+                showResult('ttvResult', data.success ? `✅ Job ID: ${data.job_id}` : `❌ ${data.message}`, data.success ? 'success' : 'error');
+            } catch(e) { showResult('ttvResult', 'Connection error', 'error'); }
+        }
+
+        async function generateTextToImage() {
+            const prompt = document.getElementById('ttiPrompt').value;
+            if (!prompt) { showResult('ttiResult', 'Enter description', 'error'); return; }
+            showResult('ttiResult', 'Processing...', 'loading');
+            try {
+                const res = await fetch(`${API_URL}/api/generate`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ feature: 'image', prompt }) });
+                const data = await res.json();
+                showResult('ttiResult', data.success ? `✅ Job ID: ${data.job_id}` : `❌ ${data.message}`, data.success ? 'success' : 'error');
+            } catch(e) { showResult('ttiResult', 'Connection error', 'error'); }
+        }
+
+        async function generateImageToAnime() {
+            const file = document.getElementById('itaImage').files[0];
+            if (!file) { showResult('itaResult', 'Select image', 'error'); return; }
+            showResult('itaResult', 'Converting...', 'loading');
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('style', document.getElementById('itaStyle').value);
+            try {
+                const res = await fetch(`${API_URL}/api/image-to-anime`, { method: 'POST', body: formData });
+                const data = await res.json();
+                showResult('itaResult', data.success ? '✅ Converted!' : `❌ ${data.message}`, data.success ? 'success' : 'error');
+            } catch(e) { showResult('itaResult', 'Connection error', 'error'); }
+        }
+
+        async function mergeImages() {
+            const img1 = document.getElementById('mergeImg1').files[0];
+            const img2 = document.getElementById('mergeImg2').files[0];
+            if (!img1 || !img2) { showResult('mergeResult', 'Select 2 images', 'error'); return; }
+            showResult('mergeResult', 'Merging...', 'loading');
+            const formData = new FormData();
+            formData.append('image1', img1);
+            formData.append('image2', img2);
+            if (document.getElementById('mergeImg3').files[0]) formData.append('image3', document.getElementById('mergeImg3').files[0]);
+            if (document.getElementById('mergeLogo').files[0]) formData.append('logo', document.getElementById('mergeLogo').files[0]);
+            try {
+                const res = await fetch(`${API_URL}/api/merge-images`, { method: 'POST', body: formData });
+                const data = await res.json();
+                showResult('mergeResult', data.success ? '✅ Merged!' : `❌ ${data.message}`, data.success ? 'success' : 'error');
+            } catch(e) { showResult('mergeResult', 'Connection error', 'error'); }
+        }
+
+        async function generateImageToAd() {
+            const file = document.getElementById('adImage').files[0];
+            const prompt = document.getElementById('adPrompt').value;
+            if (!file || !prompt) { showResult('adResult', 'Select image and enter description', 'error'); return; }
+            showResult('adResult', 'Creating ad...', 'loading');
+            const formData = new FormData();
+            formData.append('image', file);
+            formData.append('prompt', prompt);
+            try {
+                const res = await fetch(`${API_URL}/api/image-to-ad`, { method: 'POST', body: formData });
+                const data = await res.json();
+                showResult('adResult', data.success ? `✅ Ad created! Job ID: ${data.job_id}` : `❌ ${data.message}`, data.success ? 'success' : 'error');
+            } catch(e) { showResult('adResult', 'Connection error', 'error'); }
+        }
+
+        loadExamples();
+    </script>
+</body>
+</html>

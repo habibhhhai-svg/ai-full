@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول - منصة AI الشاملة</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="/favicon/favicon.ico">
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', 'Poppins', sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lang-switcher {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            background: rgba(255, 215, 0, 0.1);
+            border: 1px solid #ffd700;
+            border-radius: 30px;
+            padding: 5px;
+        }
+
+        .lang-switcher button {
+            background: transparent;
+            border: none;
+            color: #fff;
+            padding: 8px 20px;
+            cursor: pointer;
+            border-radius: 25px;
+            font-family: 'Cairo', 'Poppins', sans-serif;
+            transition: all 0.3s;
+        }
+
+        .lang-switcher button.active {
+            background: #ffd700;
+            color: #000;
+            font-weight: bold;
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 450px;
+            margin: 20px;
+        }
+
+        .auth-card {
+            background: linear-gradient(145deg, #1a1a1a, #0d0d0d);
+            border: 2px solid #ffd700;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.1);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo img {
+            height: 60px;
+        }
+
+        .auth-title {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .auth-title h1 {
+            color: #ffd700;
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .auth-title p {
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #ffd700;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .input-group {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            right: 15px;
+            color: #ffd700;
+            font-size: 1.2rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 15px 45px 15px 15px;
+            background: #0a0a0a;
+            border: 2px solid #ffd700;
+            border-radius: 10px;
+            color: #fff;
+            font-family: 'Cairo', 'Poppins', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .password-toggle {
+            position: absolute;
+            left: 15px;
+            color: #ffd700;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: #ffd700;
+            border: none;
+            color: #000;
+            padding: 15px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Cairo', 'Poppins', sans-serif;
+            border: 2px solid #ffd700;
+            margin-top: 20px;
+        }
+
+        .btn-primary:hover {
+            background: transparent;
+            color: #ffd700;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(255, 215, 0, 0.3);
+        }
+
+        .btn-google {
+            width: 100%;
+            background: transparent;
+            border: 2px solid #ffd700;
+            color: #fff;
+            padding: 15px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Cairo', 'Poppins', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .btn-google:hover {
+            background: #ffd700;
+            color: #000;
+            transform: translateY(-3px);
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            color: #888;
+            margin: 25px 0;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid #ffd700;
+        }
+
+        .divider span {
+            padding: 0 15px;
+            color: #ffd700;
+        }
+
+        .auth-links {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .auth-links a {
+            color: #ffd700;
+            text-decoration: none;
+            font-weight: bold;
+            transition: color 0.3s;
+        }
+
+        .auth-links a:hover {
+            text-decoration: underline;
+        }
+
+        .remember-forgot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 15px 0;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #888;
+            cursor: pointer;
+        }
+
+        .checkbox-label input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #ffd700;
+        }
+
+        .forgot-link {
+            color: #ffd700;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .forgot-link:hover {
+            text-decoration: underline;
+        }
+
+        .error-message {
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid #ff4444;
+            color: #ff4444;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+        }
+
+        .success-message {
+            background: rgba(0, 255, 0, 0.1);
+            border: 1px solid #00ff88;
+            color: #00ff88;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #333;
+            border-top: 4px solid #ffd700;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .features-list {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ffd700;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #888;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .feature-item span {
+            color: #ffd700;
+            font-size: 1.2rem;
+        }
+
+        [lang="en"] {
+            direction: ltr;
+            font-family: 'Poppins', 'Cairo', sans-serif;
+        }
+
+        [lang="en"] .input-icon {
+            right: auto;
+            left: 15px;
+        }
+
+        [lang="en"] .password-toggle {
+            left: auto;
+            right: 15px;
+        }
+
+        [lang="en"] .form-control {
+            padding: 15px 15px 15px 45px;
+        }
+    </style>
+</head>
+<body>
+    <div class="lang-switcher">
+        <button id="langAr" class="active" onclick="switchLanguage('ar')">العربية</button>
+        <button id="langEn" onclick="switchLanguage('en')">English</button>
+    </div>
+
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="logo">
+                <img src="/logo/logo.png" alt="AI Platform" onerror="this.src='https://via.placeholder.com/150x50/0a0a0a/ffd700?text=AI+Platform'">
+            </div>
+
+            <div class="auth-title">
+                <h1 data-ar="تسجيل الدخول" data-en="Login">تسجيل الدخول</h1>
+                <p data-ar="مرحباً بعودتك! سجل دخولك للمتابعة" data-en="Welcome back! Login to continue">مرحباً بعودتك! سجل دخولك للمتابعة</p>
+            </div>
+
+            <!-- رسائل الخطأ والنجاح -->
+            <div id="errorMessage" class="error-message"></div>
+            <div id="successMessage" class="success-message"></div>
+
+            <!-- مؤشر التحميل -->
+            <div id="loading" class="loading">
+                <div class="loading-spinner"></div>
+                <p style="color: #ffd700; margin-top: 10px;" data-ar="جاري تسجيل الدخول..." data-en="Logging in...">جاري تسجيل الدخول...</p>
+            </div>
+
+            <!-- نموذج تسجيل الدخول -->
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label data-ar="البريد الإلكتروني" data-en="Email">البريد الإلكتروني</label>
+                    <div class="input-group">
+                        <span class="input-icon">📧</span>
+                        <input type="email" id="email" class="form-control" placeholder="example@email.com" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label data-ar="كلمة المرور" data-en="Password">كلمة المرور</label>
+                    <div class="input-group">
+                        <span class="input-icon">🔒</span>
+                        <input type="password" id="password" class="form-control" placeholder="********" required>
+                        <span class="password-toggle" onclick="togglePassword()">👁️</span>
+                    </div>
+                </div>
+
+                <div class="remember-forgot">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="rememberMe">
+                        <span data-ar="تذكرني" data-en="Remember me">تذكرني</span>
+                    </label>
+                    <a href="#" class="forgot-link" onclick="forgotPassword(event)" data-ar="نسيت كلمة المرور؟" data-en="Forgot password?">نسيت كلمة المرور؟</a>
+                </div>
+
+                <button type="submit" class="btn-primary" data-ar="تسجيل الدخول" data-en="Login">تسجيل الدخول</button>
+            </form>
+
+            <button class="btn-google" onclick="googleLogin()">
+                <span>G</span>
+                <span data-ar="تسجيل الدخول باستخدام Google" data-en="Sign in with Google">تسجيل الدخول باستخدام Google</span>
+            </button>
+
+            <div class="divider">
+                <span data-ar="أو" data-en="OR">أو</span>
+            </div>
+
+            <div class="auth-links">
+                <p>
+                    <span style="color: #888;" data-ar="ليس لديك حساب؟" data-en="Don't have an account?">ليس لديك حساب؟</span>
+                    <a href="/signup.html" data-ar="إنشاء حساب جديد" data-en="Create new account">إنشاء حساب جديد</a>
+                </p>
+            </div>
+
+            <div class="features-list">
+                <div class="feature-item">
+                    <span>✓</span>
+                    <span data-ar="جميع الميزات متاحة مجاناً" data-en="All features are free">جميع الميزات متاحة مجاناً</span>
+                </div>
+                <div class="feature-item">
+                    <span>✓</span>
+                    <span data-ar="احفظ إبداعاتك في حسابك" data-en="Save your creations to your account">احفظ إبداعاتك في حسابك</span>
+                </div>
+                <div class="feature-item">
+                    <span>✓</span>
+                    <span data-ar="وصول غير محدود" data-en="Unlimited access">وصول غير محدود</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // تكوين Firebase (استبدل القيم بمشروعك الخاص)
+        const firebaseConfig = {
+            apiKey: "AIzaSyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+            authDomain: "your-app.firebaseapp.com",
+            projectId: "your-app",
+            storageBucket: "your-app.appspot.com",
+            messagingSenderId: "123456789",
+            appId: "1:123456789:web:abc123"
+        };
+
+        // تهيئة Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // تبديل اللغة
+        function switchLanguage(lang) {
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            
+            document.getElementById('langAr').classList.toggle('active', lang === 'ar');
+            document.getElementById('langEn').classList.toggle('active', lang === 'en');
+            
+            document.querySelectorAll('[data-ar][data-en]').forEach(el => {
+                el.textContent = el.getAttribute(`data-${lang}`);
+            });
+        }
+
+        // إظهار/إخفاء كلمة المرور
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+        }
+
+        // إظهار رسالة خطأ
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        // إظهار رسالة نجاح
+        function showSuccess(message) {
+            const successDiv = document.getElementById('successMessage');
+            successDiv.textContent = message;
+            successDiv.style.display = 'block';
+            setTimeout(() => {
+                successDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        // إظهار/إخفاء التحميل
+        function setLoading(isLoading) {
+            document.getElementById('loading').style.display = isLoading ? 'block' : 'none';
+            document.querySelectorAll('button').forEach(btn => {
+                btn.disabled = isLoading;
+            });
+        }
+
+        // معالجة تسجيل الدخول
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const rememberMe = document.getElementById('rememberMe').checked;
+
+            setLoading(true);
+
+            // إعداد persistence
+            const persistence = rememberMe 
+                ? firebase.auth.Auth.Persistence.LOCAL 
+                : firebase.auth.Auth.Persistence.SESSION;
+            
+            auth.setPersistence(persistence)
+                .then(() => {
+                    return auth.signInWithEmailAndPassword(email, password);
+                })
+                .then((userCredential) => {
+                    // تسجيل الدخول ناجح
+                    setLoading(false);
+                    showSuccess('تم تسجيل الدخول بنجاح! جاري التحويل...');
+                    
+                    // تحديث آخر دخول
+                    db.collection('users').doc(userCredential.user.uid).update({
+                        lastLogin: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                    
+                    // تحويل إلى الصفحة الرئيسية
+                    setTimeout(() => {
+                        window.location.href = '/index.html';
+                    }, 1500);
+                })
+                .catch((error) => {
+                    setLoading(false);
+                    
+                    // معالجة الأخطاء
+                    let errorMessage = '';
+                    switch (error.code) {
+                        case 'auth/user-not-found':
+                            errorMessage = 'لا يوجد حساب بهذا البريد الإلكتروني';
+                            break;
+                        case 'auth/wrong-password':
+                            errorMessage = 'كلمة المرور غير صحيحة';
+                            break;
+                        case 'auth/invalid-email':
+                            errorMessage = 'البريد الإلكتروني غير صالح';
+                            break;
+                        case 'auth/user-disabled':
+                            errorMessage = 'هذا الحساب معطل';
+                            break;
+                        default:
+                            errorMessage = 'حدث خطأ. الرجاء المحاولة مرة أخرى';
+                    }
+                    
+                    showError(errorMessage);
+                });
+        }
+
+        // تسجيل الدخول باستخدام Google
+        function googleLogin() {
+            setLoading(true);
+            
+            const provider = new firebase.auth.GoogleAuthProvider();
+            
+            auth.signInWithPopup(provider)
+                .then((result) => {
+                    // التحقق إذا كان المستخدم جديداً
+                    const isNewUser = result.additionalUserInfo.isNewUser;
+                    
+                    if (isNewUser) {
+                        // إنشاء ملف للمستخدم الجديد
+                        db.collection('users').doc(result.user.uid).set({
+                            email: result.user.email,
+                            name: result.user.displayName,
+                            photoURL: result.user.photoURL,
+                            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                            lastLogin: firebase.firestore.FieldValue.serverTimestamp()
+                        });
+                    } else {
+                        // تحديث آخر دخول للمستخدم الموجود
+                        db.collection('users').doc(result.user.uid).update({
+                            lastLogin: firebase.firestore.FieldValue.serverTimestamp()
+                        });
+                    }
+                    
+                    setLoading(false);
+                    showSuccess('تم تسجيل الدخول بنجاح! جاري التحويل...');
+                    
+                    setTimeout(() => {
+                        window.location.href = '/index.html';
+                    }, 1500);
+                })
+                .catch((error) => {
+                    setLoading(false);
+                    showError('حدث خطأ في تسجيل الدخول باستخدام Google');
+                });
+        }
+
+        // نسيت كلمة المرور
+        function forgotPassword(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            
+            if (!email) {
+                showError('الرجاء إدخال البريد الإلكتروني');
+                return;
+            }
+            
+            setLoading(true);
+            
+            auth.sendPasswordResetEmail(email)
+                .then(() => {
+                    setLoading(false);
+                    showSuccess('تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني');
+                })
+                .catch((error) => {
+                    setLoading(false);
+                    showError('حدث خطأ. الرجاء التأكد من البريد الإلكتروني');
+                });
+        }
+
+        // التحقق من حالة المصادقة
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                // إذا كان المستخدم مسجل دخوله بالفعل، حول للصفحة الرئيسية
+                window.location.href = '/index.html';
+            }
+        });
+    </script>
+</body>
+</html>

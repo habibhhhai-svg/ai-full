@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - AI Video System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+        }
+        .navbar {
+            background: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .logo span {
+            color: #764ba2;
+        }
+        .logout-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .tab {
+            background: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .card h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .btn-danger {
+            background: #e74c3c;
+        }
+        .btn-success {
+            background: #28a745;
+        }
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+        .cities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .city-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+        }
+        .city-card h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        .city-card video {
+            width: 100%;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        .plan-item {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        .user-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        .upgrade-badge {
+            background: #28a745;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 11px;
+            margin-left: 10px;
+        }
+        @media (max-width: 768px) {
+            .cities-grid {
+                grid-template-columns: 1fr;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">AI <span>Video System</span> - Admin Panel</div>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </nav>
+
+    <div class="container">
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="activeUsers">0</div>
+                <div class="stat-label">Active Now</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalUsers">0</div>
+                <div class="stat-label">Total Users</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="monthlyProfit">$0</div>
+                <div class="stat-label">This Month Profit</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="yearlyProfit">$0</div>
+                <div class="stat-label">This Year Profit</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('dashboard')">📊 Dashboard</button>
+            <button class="tab" onclick="showTab('videos')">🎬 Videos Library</button>
+            <button class="tab" onclick="showTab('users')">👥 Users</button>
+            <button class="tab" onclick="showTab('plans')">💰 Plans</button>
+            <button class="tab" onclick="showTab('profits')">💵 Profits</button>
+            <button class="tab" onclick="showTab('upgrades')">⭐ Temp Upgrades</button>
+        </div>
+
+        <!-- Tab: Dashboard -->
+        <div id="dashboardTab" class="tab-content active">
+            <div class="card">
+                <h3>📊 System Overview</h3>
+                <p>Welcome to Admin Dashboard. Manage videos, users, plans, profits, and temporary upgrades from here.</p>
+                <p style="margin-top: 15px;">✅ Total Cities: 12</p>
+                <p>✅ Features: Text-to-Video, Text-to-Image, Image-to-Anime, Image Merger, Image-to-Ad</p>
+                <p>✅ 9 Example Videos per feature</p>
+            </div>
+        </div>
+
+        <!-- Tab: Videos Library -->
+        <div id="videosTab" class="tab-content">
+            <div class="card">
+                <h3>🎬 Manage Videos (12 Cities)</h3>
+                <div class="cities-grid" id="citiesGrid"></div>
+                
+                <h3 style="margin-top: 30px;">➕ Add New City Video</h3>
+                <div class="form-group">
+                    <label>City Name</label>
+                    <input type="text" id="newCityName" placeholder="e.g., Berlin">
+                </div>
+                <div class="form-group">
+                    <label>Video URL</label>
+                    <input type="url" id="newVideoUrl" placeholder="https://...">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="newVideoDesc" rows="2"></textarea>
+                </div>
+                <button class="btn" onclick="addNewCity()">➕ Add New City</button>
+            </div>
+        </div>
+
+        <!-- Tab: Users -->
+        <div id="usersTab" class="tab-content">
+            <div class="card">
+                <h3>👥 Registered Users</h3>
+                <div id="usersList"></div>
+            </div>
+        </div>
+
+        <!-- Tab: Plans -->
+        <div id="plansTab" class="tab-content">
+            <div class="card">
+                <h3>💰 Subscription Plans</h3>
+                <div id="plansList"></div>
+                <button class="btn" onclick="savePlans()">💾 Save All Changes</button>
+            </div>
+        </div>
+
+        <!-- Tab: Profits -->
+        <div id="profitsTab" class="tab-content">
+            <div class="card">
+                <h3>💵 Monthly Profits</h3>
+                <div id="monthlyProfitsList"></div>
+            </div>
+            <div class="card">
+                <h3>📅 Yearly Profits</h3>
+                <div id="yearlyProfitsList"></div>
+            </div>
+            <div class="card">
+                <h3>➕ Add Profit</h3>
+                <div class="form-group">
+                    <label>Amount ($)</label>
+                    <input type="number" id="profitAmount" placeholder="0.00">
+                </div>
+                <button class="btn" onclick="addProfit()">Add Profit</button>
+            </div>
+        </div>
+
+        <!-- Tab: Temp Upgrades -->
+        <div id="upgradesTab" class="tab-content">
+            <div class="card">
+                <h3>⭐ Temporary Upgrades (3 days)</h3>
+                <div class="form-group">
+                    <label>User Email</label>
+                    <input type="email" id="upgradeUserEmail" placeholder="user@example.com">
+                </div>
+                <button class="btn btn-success" onclick="grantTempUpgrade()">Grant 3-Day Upgrade</button>
+            </div>
+            <div class="card">
+                <h3>📋 Active Upgrades</h3>
+                <div id="upgradesList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Admin check - إذا لم يتم تسجيل الدخول، لا يمكن الوصول
+        if (!localStorage.getItem('admin_logged_in')) {
+            window.location.href = '/admin/login.html';
+        }
+
+        // Video Library Data
+        let videoLibrary = {
+            riyadh: { title: "Riyadh", url: "https://assets.mixkit.co/videos/preview/mixkit-dubai-city-skyline-4980-large.mp4", desc: "Capital of Saudi Arabia" },
+            dubai: { title: "Dubai", url: "https://assets.mixkit.co/videos/preview/mixkit-dubai-city-skyline-4980-large.mp4", desc: "Luxury city" },
+            london: { title: "London", url: "https://assets.mixkit.co/videos/preview/mixkit-london-eye-at-sunset-47156-large.mp4", desc: "Historic London" },
+            paris: { title: "Paris", url: "https://assets.mixkit.co/videos/preview/mixkit-eiffel-tower-at-sunset-47074-large.mp4", desc: "Romantic Paris" },
+            losangeles: { title: "Los Angeles", url: "https://assets.mixkit.co/videos/preview/mixkit-los-angeles-skyline-34615-large.mp4", desc: "Hollywood" },
+            newyork: { title: "New York", url: "https://assets.mixkit.co/videos/preview/mixkit-new-york-city-skyline-3496-large.mp4", desc: "The Big Apple" },
+            tokyo: { title: "Tokyo", url: "https://assets.mixkit.co/videos/preview/mixkit-tokyo-at-night-1665-large.mp4", desc: "Neon Tokyo" },
+            bangkok: { title: "Bangkok", url: "https://assets.mixkit.co/videos/preview/mixkit-bangkok-skyline-4981-large.mp4", desc: "Vibrant Bangkok" },
+            hongkong: { title: "Hong Kong", url: "https://assets.mixkit.co/videos/preview/mixkit-hong-kong-skyline-4982-large.mp4", desc: "Asia's World City" },
+            shanghai: { title: "Shanghai", url: "https://assets.mixkit.co/videos/preview/mixkit-shanghai-skyline-4983-large.mp4", desc: "Modern Shanghai" },
+            singapore: { title: "Singapore", url: "https://assets.mixkit.co/videos/preview/mixkit-singapore-skyline-4984-large.mp4", desc: "Garden City" },
+            seoul: { title: "Seoul", url: "https://assets.mixkit.co/videos/preview/mixkit-seoul-skyline-4985-large.mp4", desc: "Dynamic Seoul" }
+        };
+
+        // Plans Data
+        let plans = {
+            free: { name: "Free", price: 0, daily_requests: 10, features: ["Basic generation", "Watermark included"] },
+            basic: { name: "Basic", price: 9.99, daily_requests: 100, features: ["HD quality", "No watermark", "Email support"] },
+            pro: { name: "Pro", price: 29.99, daily_requests: 500, features: ["4K quality", "Priority support", "API access"] },
+            enterprise: { name: "Enterprise", price: 99.99, daily_requests: 999999, features: ["Custom solutions", "Dedicated support", "White-label"] }
+        };
+
+        // Users Data
+        let registeredUsers = {};
+        let uniqueUsersCount = 0;
+
+        // Profits Data
+        let monthlyProfits = {};
+        let yearlyProfits = {};
+
+        // Temp Upgrades
+        let tempUpgrades = {};
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.getElementById(`${tabName}Tab`).classList.add('active');
+            document.querySelectorAll('.tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            if (tabName === 'videos') loadVideos();
+            if (tabName === 'users') loadUsers();
+            if (tabName === 'plans') loadPlans();
+            if (tabName === 'profits') loadProfits();
+            if (tabName === 'upgrades') loadUpgrades();
+        }
+
+        function loadVideos() {
+            const grid = document.getElementById('citiesGrid');
+            grid.innerHTML = '';
+            for (const [key, city] of Object.entries(videoLibrary)) {
+                grid.innerHTML += `
+                    <div class="city-card">
+                        <h4>📍 ${city.title}</h4>
+                        <video src="${city.url}" controls></video>
+                        <p>${city.desc}</p>
+                        <button class="btn btn-sm" onclick="editVideo('${key}')">Edit</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteVideo('${key}')">Delete</button>
+                    </div>
+                `;
+            }
+        }
+
+        function editVideo(cityKey) {
+            const newUrl = prompt("Enter new video URL:", videoLibrary[cityKey].url);
+            if (newUrl) {
+                videoLibrary[cityKey].url = newUrl;
+                loadVideos();
+                alert("Video updated!");
+            }
+        }
+
+        function deleteVideo(cityKey) {
+            if (confirm(`Delete ${videoLibrary[cityKey].title}?`)) {
+                delete videoLibrary[cityKey];
+                loadVideos();
+                alert("Video deleted!");
+            }
+        }
+
+        function addNewCity() {
+            const name = document.getElementById('newCityName').value;
+            const url = document.getElementById('newVideoUrl').value;
+            const desc = document.getElementById('newVideoDesc').value;
+            if (name && url) {
+                const key = name.toLowerCase().replace(/ /g, '');
+                videoLibrary[key] = { title: name, url: url, desc: desc };
+                document.getElementById('newCityName').value = '';
+                document.getElementById('newVideoUrl').value = '';
+                document.getElementById('newVideoDesc').value = '';
+                loadVideos();
+                alert(`City ${name} added!`);
+            }
+        }
+
+        function loadUsers() {
+            const container = document.getElementById('usersList');
+            const users = Object.values(registeredUsers);
+            if (users.length === 0) {
+                container.innerHTML = '<p>No registered users yet.</p>';
+                return;
+            }
+            container.innerHTML = `
+                <table>
+                    <thead>
+                        <tr><th>Email</th><th>First Seen</th><th>Temp Upgrade</th><th>Action</th></tr>
+                    </thead>
+                    <tbody>
+                        ${users.map(user => `
+                            <tr>
+                                <td>${user.email}</td>
+                                <td>${new Date(user.first_seen).toLocaleDateString()}</td>
+                                <td>${user.temp_upgrade ? '<span class="upgrade-badge">Active</span>' : 'No'}</td>
+                                <td><button class="btn btn-sm" onclick="grantUpgrade('${user.email}')">Grant Upgrade</button></td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function grantUpgrade(email) {
+            if (!registeredUsers[email]) {
+                registeredUsers[email] = { email: email, first_seen: new Date().toISOString() };
+                uniqueUsersCount++;
+            }
+            const expiryDate = new Date();
+            expiryDate.setDate(expiryDate.getDate() + 3);
+            registeredUsers[email].temp_upgrade = true;
+            registeredUsers[email].upgrade_expiry = expiryDate.toISOString();
+            tempUpgrades[email] = registeredUsers[email];
+            loadUsers();
+            loadUpgrades();
+            updateStats();
+            alert(`3-day upgrade granted to ${email}!`);
+        }
+
+        function loadPlans() {
+            const container = document.getElementById('plansList');
+            container.innerHTML = Object.keys(plans).map(key => `
+                <div class="plan-item">
+                    <h4>${plans[key].name}</h4>
+                    <div class="form-group">
+                        <label>Price ($)</label>
+                        <input type="number" id="price_${key}" value="${plans[key].price}" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>Daily Requests</label>
+                        <input type="number" id="requests_${key}" value="${plans[key].daily_requests}">
+                    </div>
+                    <div class="form-group">
+                        <label>Features (comma separated)</label>
+                        <input type="text" id="features_${key}" value="${plans[key].features.join(', ')}">
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function savePlans() {
+            for (let key of Object.keys(plans)) {
+                const newPrice = document.getElementById(`price_${key}`).value;
+                const newRequests = document.getElementById(`requests_${key}`).value;
+                const newFeatures = document.getElementById(`features_${key}`).value.split(',').map(f => f.trim());
+                plans[key].price = parseFloat(newPrice);
+                plans[key].daily_requests = parseInt(newRequests);
+                plans[key].features = newFeatures;
+            }
+            localStorage.setItem('plans', JSON.stringify(plans));
+            alert('Plans saved successfully!');
+        }
+
+        function loadProfits() {
+            const monthlyContainer = document.getElementById('monthlyProfitsList');
+            monthlyContainer.innerHTML = '<table><thead><tr><th>Month</th><th>Profit</th></tr></thead><tbody>';
+            for (const [month, profit] of Object.entries(monthlyProfits)) {
+                monthlyContainer.innerHTML += `<tr><td>${month}</td><td>$${profit}</td></tr>`;
+            }
+            monthlyContainer.innerHTML += '</tbody></table>';
+            
+            const yearlyContainer = document.getElementById('yearlyProfitsList');
+            yearlyContainer.innerHTML = '<table><thead><tr><th>Year</th><th>Profit</th></tr></thead><tbody>';
+            for (const [year, profit] of Object.entries(yearlyProfits)) {
+                yearlyContainer.innerHTML += `<tr><td>${year}</td><td>$${profit}</td></tr>`;
+            }
+            yearlyContainer.innerHTML += '</tbody></table>';
+        }
+
+        function addProfit() {
+            const amount = parseFloat(document.getElementById('profitAmount').value);
+            if (isNaN(amount)) return;
+            
+            const now = new Date();
+            const monthKey = `${now.getFullYear()}-${now.getMonth()+1}`;
+            const yearKey = `${now.getFullYear()}`;
+            
+            monthlyProfits[monthKey] = (monthlyProfits[monthKey] || 0) + amount;
+            yearlyProfits[yearKey] = (yearlyProfits[yearKey] || 0) + amount;
+            
+            document.getElementById('profitAmount').value = '';
+            loadProfits();
+            updateStats();
+            alert(`Added $${amount} profit!`);
+        }
+
+        function grantTempUpgrade() {
+            const email = document.getElementById('upgradeUserEmail').value;
+            if (!email) return;
+            grantUpgrade(email);
+            document.getElementById('upgradeUserEmail').value = '';
+        }
+
+        function loadUpgrades() {
+            const container = document.getElementById('upgradesList');
+            const upgrades = Object.values(tempUpgrades);
+            if (upgrades.length === 0) {
+                container.innerHTML = '<p>No active upgrades.</p>';
+                return;
+            }
+            container.innerHTML = upgrades.map(up => `
+                <div class="user-item">
+                    <div>
+                        <strong>${up.email}</strong>
+                        <span class="upgrade-badge">Expires: ${new Date(up.upgrade_expiry).toLocaleDateString()}</span>
+                    </div>
+                    <div>
+                        <button class="btn btn-sm btn-danger" onclick="revokeUpgrade('${up.email}')">Revoke</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function revokeUpgrade(email) {
+            if (registeredUsers[email]) {
+                delete registeredUsers[email].temp_upgrade;
+                delete registeredUsers[email].upgrade_expiry;
+            }
+            delete tempUpgrades[email];
+            loadUpgrades();
+            loadUsers();
+            alert(`Upgrade revoked for ${email}`);
+        }
+
+        function updateStats() {
+            document.getElementById('activeUsers').innerText = Math.floor(Math.random() * 20) + 1;
+            document.getElementById('totalUsers').innerText = uniqueUsersCount;
+            
+            const now = new Date();
+            const currentMonth = `${now.getFullYear()}-${now.getMonth()+1}`;
+            const currentYear = `${now.getFullYear()}`;
+            document.getElementById('monthlyProfit').innerText = `$${monthlyProfits[currentMonth] || 0}`;
+            document.getElementById('yearlyProfit').innerText = `$${yearlyProfits[currentYear] || 0}`;
+        }
+
+        function init() {
+            updateStats();
+            loadVideos();
+        }
+        
+        init();
+
+        function logout() {
+            localStorage.removeItem('admin_logged_in');
+            window.location.href = '/admin/login.html';
+        }
+    </script>
+</body>
+</html>
